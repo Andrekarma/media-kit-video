@@ -68,7 +68,7 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
             } catch (Throwable e) {
                 Log.e(TAG, "dispose", e);
             }
-            onSurfaceCleanup();
+            onSurfaceDestroyed();
         }
     }
 
@@ -83,7 +83,7 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
                     return;
                 }
                 surfaceProducer.setSize(width, height);
-                onSurfaceAvailable();
+                onSurfaceCreated();
             } catch (Throwable e) {
                 Log.e(TAG, "setSurfaceSize", e);
             }
@@ -91,9 +91,9 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
     }
 
     @Override
-    public void onSurfaceAvailable() {
+    public void onSurfaceCreated() {
         synchronized (lock) {
-            Log.i(TAG, "onSurfaceAvailable");
+            Log.i(TAG, "onSurfaceCreated");
             id = surfaceProducer.id();
             wid = newGlobalObjectRef(surfaceProducer.getSurface());
             textureUpdateCallback.onTextureUpdate(id, wid, surfaceProducer.getWidth(), surfaceProducer.getHeight());
@@ -101,9 +101,9 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
     }
 
     @Override
-    public void onSurfaceCleanup() {
+    public void onSurfaceDestroyed() {
         synchronized (lock) {
-            Log.i(TAG, "onSurfaceCleanup");
+            Log.i(TAG, "onSurfaceDestroyed");
             textureUpdateCallback.onTextureUpdate(id, 0, surfaceProducer.getWidth(), surfaceProducer.getHeight());
             if (wid != 0) {
                 final long widReference = wid;
